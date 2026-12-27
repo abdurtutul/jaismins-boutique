@@ -7,7 +7,7 @@ import {
   makeDb, HttpError, bad, json, withSecurity, str, toInt, bnDigits, normPhone, optionList, slugify,
   randomHex, sha, newOrderCode, getCookie, sessionCookie, localDate,
   isFile, checkFile, saveUpload, removeUpload, serveUpload,
-  SETTING_KEYS, getSettings, setSettingSt, youtubeId,
+  SETTING_KEYS, getSettings, setSettingSt, youtubeId, SOCIAL_SITES, socialUrl,
 } from './lib.js';
 import { hashPassword, verifyPassword } from './password.js';
 
@@ -945,7 +945,12 @@ PUT('/api/admin/settings', async (c) => {
     if (id === null) throw bad('That does not look like a YouTube video link (e.g. https://www.youtube.com/watch?v=…)');
     clean.hero_youtube = id;
   }
-  if (clean.facebook_url && !/^https?:\/\//.test(clean.facebook_url)) throw bad('Facebook link must start with https://');
+  for (const [k, site] of Object.entries(SOCIAL_SITES)) {
+    if (clean[k] === undefined) continue;
+    const link = socialUrl(k, clean[k]);
+    if (link === null) throw bad(`${site.name}: please paste the link of your ${site.name} page (e.g. ${k === 'x_url' ? 'x.com' : site.name.toLowerCase() + '.com'}/yourname)`);
+    clean[k] = link;
+  }
   for (const k of ['bkash_number', 'whatsapp_number']) {
     if (clean[k] !== undefined && clean[k] !== '') {
       const n = normPhone(clean[k]);

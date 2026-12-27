@@ -1088,6 +1088,24 @@ async function branding() {
 }
 
 // =============== Settings ===============
+const SOCIAL_FIELDS = [
+  ['facebook_url', 'Facebook', 'facebook.com/yourpage'],
+  ['instagram_url', 'Instagram', 'instagram.com/yourname'],
+  ['youtube_url', 'YouTube', 'youtube.com/@yourchannel'],
+  ['tiktok_url', 'TikTok', 'tiktok.com/@yourname'],
+  ['pinterest_url', 'Pinterest', 'pinterest.com/yourname'],
+  ['threads_url', 'Threads', 'threads.net/@yourname'],
+  ['x_url', 'X (Twitter)', 'x.com/yourname'],
+];
+const SOCIAL_ICON = {
+  facebook_url: '<i class="soc" style="background:#1877f2">f</i>',
+  instagram_url: '<i class="soc" style="background:linear-gradient(45deg,#f9a825,#e1306c,#833ab4)">◎</i>',
+  youtube_url: '<i class="soc" style="background:#ff0000">▶</i>',
+  tiktok_url: '<i class="soc" style="background:#111">♪</i>',
+  pinterest_url: '<i class="soc" style="background:#e60023">P</i>',
+  threads_url: '<i class="soc" style="background:#111">@</i>',
+  x_url: '<i class="soc" style="background:#111">𝕏</i>',
+};
 async function settings() {
   const [s, blocked] = await Promise.all([api('/api/admin/settings'), api('/api/admin/blocked')]);
   const inp = (k, label, extra = '') => `<label>${label}<input name="${k}" value="${esc(s[k])}" ${extra}></label>`;
@@ -1096,9 +1114,15 @@ async function settings() {
       <section class="card"><h2>Shop details</h2>
         <div class="g2">${inp('shop_name_en', 'Shop name (English)', 'maxlength="60"')}${inp('shop_name_bn', 'দোকানের নাম (বাংলা)', 'maxlength="60"')}</div>
         <div class="g2">${inp('tagline_en', 'Tagline (English)')}${inp('tagline_bn', 'ট্যাগলাইন (বাংলা)')}</div>
-        <div class="g3">${inp('contact_phone', 'Contact phone (shown on website)')}${inp('whatsapp_number', 'WhatsApp number', 'placeholder="01XXXXXXXXX" inputmode="tel"')}${inp('facebook_url', 'Facebook page link', 'placeholder="https://facebook.com/…"')}</div>
+        <div class="g2">${inp('contact_phone', 'Contact phone (shown on website)')}${inp('whatsapp_number', 'WhatsApp number', 'placeholder="01XXXXXXXXX" inputmode="tel"')}</div>
         <p class="muted sm">With a WhatsApp number, a green chat button appears on every page of the website.</p>
         ${inp('contact_address', 'Shop address (optional)')}
+      </section>
+
+      <section class="card"><h2>📣 Social media</h2>
+        <p class="muted sm">Paste the link of each page you have. Its icon appears in the website footer and on the home page. Leave a box empty to hide that icon.</p>
+        <div class="social-grid">${SOCIAL_FIELDS.map(([k, name, ph]) => `<label><span class="soc-label">${SOCIAL_ICON[k]} ${name}</span>
+          <input name="${k}" value="${esc(s[k])}" placeholder="${ph}" inputmode="url" autocomplete="off" spellcheck="false"></label>`).join('')}</div>
       </section>
 
       <section class="card"><h2><span class="bk">bKash</span> payment</h2>

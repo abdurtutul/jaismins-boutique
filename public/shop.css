@@ -644,3 +644,15 @@ a.ad:hover img { transform: scale(1.04); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
+
+/* social media icons (only the links the admin filled in) */
+.socials { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+.socials a, .foot-grid .socials a { --sc: var(--accent); width: 40px; height: 40px; padding: 0; border-radius: 50%; display: grid; place-items: center;
+  color: #fff; background: rgba(255, 255, 255, .08); border: 1px solid rgba(255, 255, 255, .16);
+  transition: transform .2s ease, background-color .2s ease, border-color .2s ease, color .2s ease; }
+.socials svg { width: 19px; height: 19px; display: block; }
+.socials a:hover, .socials a:focus-visible, .foot-grid .socials a:hover { color: #fff; background: var(--sc); border-color: var(--sc); transform: translateY(-2px); }
+.socials.on-light a { color: var(--accent-dark); background: var(--accent-soft); border-color: transparent; }
+.socials.on-light a:hover, .socials.on-light a:focus-visible { color: #fff; background: var(--sc); }
+.foot-follow { margin: 16px 0 0; color: #fff; font-weight: 600; font-size: .95rem; }
+@media (prefers-reduced-motion: reduce) { .socials a { transition: none; } .socials a:hover { transform: none; } }

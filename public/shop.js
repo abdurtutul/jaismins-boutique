@@ -46,7 +46,7 @@ const T = {
     myOrders: 'My orders', profile: 'Profile', changePassword: 'Change password', currentPassword: 'Current password', newPassword: 'New password',
     save: 'Save', saved: 'Saved ✓', noOrders: 'You have no orders yet.', orderAgain: 'Order again', addedAgain: 'Items added to your cart',
     loginFaster: 'Have an account? <a href="#/login" data-next="#/checkout">Log in</a> for faster checkout', loggedInAs: 'Ordering as <b>{name}</b>',
-    welcomeNew: 'Welcome, {name}! 🎉', loggedOut: 'You are logged out', rights: 'All rights reserved', help: 'Help', followUs: 'Follow us on Facebook',
+    welcomeNew: 'Welcome, {name}! 🎉', loggedOut: 'You are logged out', rights: 'All rights reserved', help: 'Help', followUs: 'Follow us',
     viewMyOrders: 'View my orders', savedAddress: 'Saved delivery address', home: 'Home',
     wishlist: 'Wishlist', wishEmpty: 'Nothing saved yet. Tap ♡ on a product to save it for later.', wishAdded: 'Saved to your wishlist ♥', wishRemoved: 'Removed from wishlist',
     size: 'Size', chooseOption: 'Choose a size', errOption: 'Please choose a size first',
@@ -102,7 +102,7 @@ const T = {
     myOrders: 'আমার অর্ডার', profile: 'প্রোফাইল', changePassword: 'পাসওয়ার্ড পরিবর্তন', currentPassword: 'বর্তমান পাসওয়ার্ড', newPassword: 'নতুন পাসওয়ার্ড',
     save: 'সেভ করুন', saved: 'সেভ হয়েছে ✓', noOrders: 'এখনো কোনো অর্ডার নেই।', orderAgain: 'আবার অর্ডার করুন', addedAgain: 'পণ্যগুলো কার্টে যোগ হয়েছে',
     loginFaster: 'অ্যাকাউন্ট আছে? দ্রুত অর্ডারের জন্য <a href="#/login" data-next="#/checkout">লগইন করুন</a>', loggedInAs: '<b>{name}</b> হিসেবে অর্ডার করছেন',
-    welcomeNew: 'স্বাগতম, {name}! 🎉', loggedOut: 'লগআউট হয়েছে', rights: 'সর্বস্বত্ব সংরক্ষিত', help: 'সাহায্য', followUs: 'ফেসবুকে আমাদের ফলো করুন',
+    welcomeNew: 'স্বাগতম, {name}! 🎉', loggedOut: 'লগআউট হয়েছে', rights: 'সর্বস্বত্ব সংরক্ষিত', help: 'সাহায্য', followUs: 'আমাদের ফলো করুন',
     viewMyOrders: 'আমার অর্ডার দেখুন', savedAddress: 'সেভ করা ঠিকানা', home: 'হোম',
     wishlist: 'পছন্দের তালিকা', wishEmpty: 'এখনো কিছু সেভ করেননি। পরে কেনার জন্য পণ্যের ♡ চাপুন।', wishAdded: 'পছন্দের তালিকায় যোগ হয়েছে ♥', wishRemoved: 'তালিকা থেকে সরানো হয়েছে',
     size: 'সাইজ', chooseOption: 'সাইজ বাছাই করুন', errOption: 'আগে সাইজ বাছাই করুন',
@@ -564,11 +564,10 @@ async function home() {
       <div class="join-btns"><a href="#/register" class="btn light lg">${t('register')}</a><a href="#/login" class="btn ghost-light lg">${t('login')}</a></div>
     </div></section>` : ''}
 
-    ${S.contact_phone || S.facebook_url || S.whatsapp_number ? `<section class="wrap sec reveal"><div class="help-band">
-      <div><h3>${t('helpTitle')}</h3><p class="muted">${t('helpSub')}</p></div>
+    ${S.contact_phone || S.whatsapp_number || socialList().length ? `<section class="wrap sec reveal"><div class="help-band">
+      <div><h3>${t('helpTitle')}</h3><p class="muted">${t('helpSub')}</p>${socialLinks('on-light')}</div>
       <div class="join-btns">${S.contact_phone ? `<a class="btn primary" href="tel:${esc(S.contact_phone)}">📞 ${esc(S.contact_phone)}</a>` : ''}
-      ${S.whatsapp_number ? `<a class="btn outline" href="${waHref()}" target="_blank" rel="noopener">WhatsApp</a>` : ''}
-      ${/^https?:\/\//.test(S.facebook_url) ? `<a class="btn outline" href="${esc(S.facebook_url)}" target="_blank" rel="noopener">Facebook</a>` : ''}</div>
+      ${S.whatsapp_number ? `<a class="btn outline" href="${waHref()}" target="_blank" rel="noopener">WhatsApp</a>` : ''}</div>
     </div></section>` : ''}`;
 
   // background video: play only if the visitor hasn't asked for less motion
@@ -1139,6 +1138,30 @@ async function accountPage(tab) {
 // ======================================================================
 // Layout (header, footer, brand) & routing
 // ======================================================================
+// Social media icons: shown only for the links the admin filled in (Settings -> Social media)
+const SOCIALS = [
+  { key: 'facebook_url', name: 'Facebook', color: '#1877f2',
+    svg: '<path fill="currentColor" d="M13.5 21v-7.5H16l.5-3h-3V8.6c0-.9.3-1.5 1.6-1.5h1.6V4.4c-.3 0-1.2-.1-2.3-.1-2.3 0-3.9 1.4-3.9 4v2.2H7.9v3h2.6V21h3z"/>' },
+  { key: 'instagram_url', name: 'Instagram', color: '#e1306c',
+    svg: '<rect x="3.5" y="3.5" width="17" height="17" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.3" cy="6.7" r="1.2" fill="currentColor"/>' },
+  { key: 'youtube_url', name: 'YouTube', color: '#ff0000',
+    svg: '<path fill="currentColor" d="M21.6 7.2a2.5 2.5 0 0 0-1.8-1.8C18.2 5 12 5 12 5s-6.2 0-7.8.4A2.5 2.5 0 0 0 2.4 7.2C2 8.8 2 12 2 12s0 3.2.4 4.8a2.5 2.5 0 0 0 1.8 1.8C5.8 19 12 19 12 19s6.2 0 7.8-.4a2.5 2.5 0 0 0 1.8-1.8c.4-1.6.4-4.8.4-4.8s0-3.2-.4-4.8zM10 15V9l5.2 3L10 15z"/>' },
+  { key: 'tiktok_url', name: 'TikTok', color: '#010101',
+    svg: '<path fill="currentColor" d="M16.6 3h-3.2v12.2a2.7 2.7 0 1 1-2.7-2.7c.3 0 .5 0 .8.1V9.3a6 6 0 1 0 5.1 5.9V9.1A7.7 7.7 0 0 0 21 10.5V7.3a4.4 4.4 0 0 1-4.4-4.3z"/>' },
+  { key: 'pinterest_url', name: 'Pinterest', color: '#e60023',
+    svg: '<path fill="currentColor" d="M12 2a10 10 0 0 0-3.6 19.3c-.1-.8-.2-2 0-2.9l1.2-5s-.3-.6-.3-1.5c0-1.4.8-2.5 1.8-2.5.9 0 1.3.7 1.3 1.5 0 .9-.6 2.2-.9 3.4-.2 1 .5 1.9 1.6 1.9 1.9 0 3.3-2 3.3-4.9 0-2.6-1.9-4.4-4.5-4.4-3.1 0-4.9 2.3-4.9 4.7 0 .9.4 1.9.8 2.5.1.1.1.2.1.3l-.3 1.2c0 .2-.2.3-.4.2-1.4-.7-2.2-2.7-2.2-4.3 0-3.5 2.5-6.7 7.3-6.7 3.8 0 6.8 2.7 6.8 6.4 0 3.8-2.4 6.9-5.8 6.9-1.1 0-2.2-.6-2.6-1.3l-.7 2.7c-.3 1-1 2.2-1.4 3A10 10 0 1 0 12 2z"/>' },
+  { key: 'threads_url', name: 'Threads', color: '#000000',
+    svg: '<path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M16.6 8.4C15.9 6.3 14.2 5 12 5c-3.6 0-6 2.9-6 7s2.4 7 6 7c2.9 0 5-1.6 5.4-4.1.4-2.6-1.5-4.4-4.6-4.4-2.1 0-3.4 1.1-3.4 2.4 0 1.4 1.2 2.2 2.6 2.2 2.4 0 3.4-1.8 3.4-4.4V12"/>' },
+  { key: 'x_url', name: 'X', color: '#000000',
+    svg: '<path fill="currentColor" d="M17.8 3h3.1l-6.8 7.8L22 21h-6.2l-4.9-6.4L5.3 21H2.2l7.3-8.3L2 3h6.4l4.4 5.8L17.8 3zm-1.1 16.2h1.7L7.4 4.7H5.6l11.1 14.5z"/>' },
+];
+const socialList = () => SOCIALS.filter((s) => /^https:\/\//.test(S[s.key] || ''));
+function socialLinks(extraClass = '') {
+  const list = socialList();
+  if (!list.length) return '';
+  return `<div class="socials ${extraClass}">${list.map((s) => `<a href="${esc(S[s.key])}" target="_blank" rel="noopener me" title="${s.name}" aria-label="${s.name}" style="--sc:${s.color}"><svg viewBox="0 0 24 24" aria-hidden="true">${s.svg}</svg></a>`).join('')}</div>`;
+}
+
 const waHref = () => `https://wa.me/88${esc(S.whatsapp_number)}?text=${encodeURIComponent((lang === 'bn' ? 'হ্যালো ' : 'Hello ') + (L(S, 'shop_name') || ''))}`;
 function renderChrome() {
   const shop = L(S, 'shop_name') || 'Shop';
@@ -1179,10 +1202,9 @@ function renderChrome() {
     <a href="#/account" data-r="account">${ME ? `<span class="avatar xs">${esc(ME.name.trim()[0] || '?').toUpperCase()}</span>` : ICON.user}<span>${ME ? t('account') : t('login')}</span></a>`;
   $('#bnCart').addEventListener('click', openDrawer);
 
-  const fb = /^https?:\/\//.test(S.facebook_url) ? S.facebook_url : '';
   $('#footer').innerHTML = `
     <div class="foot-brand"><a href="#/" class="brand">${$('#brand').innerHTML}</a><p class="muted">${esc(L(S, 'tagline'))}</p>
-      ${fb ? `<a href="${esc(fb)}" target="_blank" rel="noopener" class="link">${t('followUs')} →</a>` : ''}</div>
+      ${socialList().length ? `<p class="foot-follow">${t('followUs')}</p>${socialLinks()}` : ''}</div>
     <div><h4>${t('nav_shop')}</h4><a href="#/shop">${t('allProducts')}</a><a href="#/sale">🔥 ${t('onSale')}</a>${CATS.map((c) => `<a href="#/c/${esc(c.slug)}">${esc(L(c, 'name'))}</a>`).join('')}</div>
     <div><h4>${t('help')}</h4><a href="#/track">${t('track')}</a><a href="#/account">${t('account')}</a><a href="#/wishlist">${t('wishlist')}</a><a href="#/cart">${t('cart')}</a></div>
     <div><h4>${t('contact')}</h4>${S.contact_phone ? `<a href="tel:${esc(S.contact_phone)}">📞 ${esc(S.contact_phone)}</a>` : ''}

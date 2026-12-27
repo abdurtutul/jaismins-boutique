@@ -133,7 +133,14 @@ export const DEFAULT_SETTINGS = {
   tagline_bn: 'পোশাক, খাবার ও গহনা — পৌঁছে যাবে আপনার দরজায়',
   contact_phone: '',
   contact_address: '',
+  // social media links: an icon shows on the website for each one that is filled in
   facebook_url: '',
+  instagram_url: '',
+  youtube_url: '',
+  tiktok_url: '',
+  pinterest_url: '',
+  threads_url: '',
+  x_url: '',
   bkash_enabled: '1',
   bkash_number: '',
   bkash_type: 'send_money', // 'send_money' | 'payment'
@@ -167,6 +174,30 @@ export async function getSettings(db) {
 }
 export const setSettingSt = (db, key, value) =>
   db.st('INSERT INTO settings(key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value', key, String(value));
+
+// Social media links. "facebook.com/mypage" or "https://www.facebook.com/mypage" -> "https://www.facebook.com/mypage".
+// The address must belong to that site, so a wrong paste (or a harmful link) is refused.
+export const SOCIAL_SITES = {
+  facebook_url: { name: 'Facebook', hosts: /^(facebook\.com|fb\.com|fb\.me)$/ },
+  instagram_url: { name: 'Instagram', hosts: /^(instagram\.com|instagr\.am)$/ },
+  youtube_url: { name: 'YouTube', hosts: /^(youtube\.com|youtu\.be)$/ },
+  tiktok_url: { name: 'TikTok', hosts: /^(tiktok\.com|vm\.tiktok\.com|vt\.tiktok\.com)$/ },
+  pinterest_url: { name: 'Pinterest', hosts: /^(pinterest\.[a-z]{2,3}(\.[a-z]{2})?|pin\.it)$/ },
+  threads_url: { name: 'Threads', hosts: /^(threads\.net|threads\.com)$/ },
+  x_url: { name: 'X (Twitter)', hosts: /^(x\.com|twitter\.com)$/ },
+};
+// -> cleaned https link, '' for empty, or null if it is not a link to that site
+export function socialUrl(key, value) {
+  let v = String(value || '').trim();
+  if (!v) return '';
+  if (!/^https?:\/\//i.test(v)) v = 'https://' + v.replace(/^\/+/, '');
+  let u;
+  try { u = new URL(v); } catch { return null; }
+  const host = u.hostname.toLowerCase().replace(/^(www|m|web|mobile)\./, '');
+  if (!SOCIAL_SITES[key].hosts.test(host) || u.username || u.password) return null;
+  u.protocol = 'https:';
+  return u.toString();
+}
 
 // "https://www.youtube.com/watch?v=ID", "https://youtu.be/ID", ".../shorts/ID", ".../embed/ID", ".../live/ID" or a bare ID
 // -> the 11-character video id; '' for an empty value; null if it is not a YouTube link.
