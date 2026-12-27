@@ -1097,15 +1097,8 @@ const SOCIAL_FIELDS = [
   ['threads_url', 'Threads', 'threads.net/@yourname'],
   ['x_url', 'X (Twitter)', 'x.com/yourname'],
 ];
-const SOCIAL_ICON = {
-  facebook_url: '<i class="soc" style="background:#1877f2">f</i>',
-  instagram_url: '<i class="soc" style="background:linear-gradient(45deg,#f9a825,#e1306c,#833ab4)">◎</i>',
-  youtube_url: '<i class="soc" style="background:#ff0000">▶</i>',
-  tiktok_url: '<i class="soc" style="background:#111">♪</i>',
-  pinterest_url: '<i class="soc" style="background:#e60023">P</i>',
-  threads_url: '<i class="soc" style="background:#111">@</i>',
-  x_url: '<i class="soc" style="background:#111">𝕏</i>',
-};
+// the brands' own logos (public/social-icons.js)
+const SOCIAL_ICON = Object.fromEntries(SOCIAL_BRANDS.map((b) => [b.key, `<i class="soc" style="background:${socialBg(b)}">${socialSvg(b)}</i>`]));
 async function settings() {
   const [s, blocked] = await Promise.all([api('/api/admin/settings'), api('/api/admin/blocked')]);
   const inp = (k, label, extra = '') => `<label>${label}<input name="${k}" value="${esc(s[k])}" ${extra}></label>`;

@@ -1139,27 +1139,11 @@ async function accountPage(tab) {
 // Layout (header, footer, brand) & routing
 // ======================================================================
 // Social media icons: shown only for the links the admin filled in (Settings -> Social media)
-const SOCIALS = [
-  { key: 'facebook_url', name: 'Facebook', color: '#1877f2',
-    svg: '<path fill="currentColor" d="M13.5 21v-7.5H16l.5-3h-3V8.6c0-.9.3-1.5 1.6-1.5h1.6V4.4c-.3 0-1.2-.1-2.3-.1-2.3 0-3.9 1.4-3.9 4v2.2H7.9v3h2.6V21h3z"/>' },
-  { key: 'instagram_url', name: 'Instagram', color: '#e1306c',
-    svg: '<rect x="3.5" y="3.5" width="17" height="17" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.3" cy="6.7" r="1.2" fill="currentColor"/>' },
-  { key: 'youtube_url', name: 'YouTube', color: '#ff0000',
-    svg: '<path fill="currentColor" d="M21.6 7.2a2.5 2.5 0 0 0-1.8-1.8C18.2 5 12 5 12 5s-6.2 0-7.8.4A2.5 2.5 0 0 0 2.4 7.2C2 8.8 2 12 2 12s0 3.2.4 4.8a2.5 2.5 0 0 0 1.8 1.8C5.8 19 12 19 12 19s6.2 0 7.8-.4a2.5 2.5 0 0 0 1.8-1.8c.4-1.6.4-4.8.4-4.8s0-3.2-.4-4.8zM10 15V9l5.2 3L10 15z"/>' },
-  { key: 'tiktok_url', name: 'TikTok', color: '#010101',
-    svg: '<path fill="currentColor" d="M16.6 3h-3.2v12.2a2.7 2.7 0 1 1-2.7-2.7c.3 0 .5 0 .8.1V9.3a6 6 0 1 0 5.1 5.9V9.1A7.7 7.7 0 0 0 21 10.5V7.3a4.4 4.4 0 0 1-4.4-4.3z"/>' },
-  { key: 'pinterest_url', name: 'Pinterest', color: '#e60023',
-    svg: '<path fill="currentColor" d="M12 2a10 10 0 0 0-3.6 19.3c-.1-.8-.2-2 0-2.9l1.2-5s-.3-.6-.3-1.5c0-1.4.8-2.5 1.8-2.5.9 0 1.3.7 1.3 1.5 0 .9-.6 2.2-.9 3.4-.2 1 .5 1.9 1.6 1.9 1.9 0 3.3-2 3.3-4.9 0-2.6-1.9-4.4-4.5-4.4-3.1 0-4.9 2.3-4.9 4.7 0 .9.4 1.9.8 2.5.1.1.1.2.1.3l-.3 1.2c0 .2-.2.3-.4.2-1.4-.7-2.2-2.7-2.2-4.3 0-3.5 2.5-6.7 7.3-6.7 3.8 0 6.8 2.7 6.8 6.4 0 3.8-2.4 6.9-5.8 6.9-1.1 0-2.2-.6-2.6-1.3l-.7 2.7c-.3 1-1 2.2-1.4 3A10 10 0 1 0 12 2z"/>' },
-  { key: 'threads_url', name: 'Threads', color: '#000000',
-    svg: '<path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M16.6 8.4C15.9 6.3 14.2 5 12 5c-3.6 0-6 2.9-6 7s2.4 7 6 7c2.9 0 5-1.6 5.4-4.1.4-2.6-1.5-4.4-4.6-4.4-2.1 0-3.4 1.1-3.4 2.4 0 1.4 1.2 2.2 2.6 2.2 2.4 0 3.4-1.8 3.4-4.4V12"/>' },
-  { key: 'x_url', name: 'X', color: '#000000',
-    svg: '<path fill="currentColor" d="M17.8 3h3.1l-6.8 7.8L22 21h-6.2l-4.9-6.4L5.3 21H2.2l7.3-8.3L2 3h6.4l4.4 5.8L17.8 3zm-1.1 16.2h1.7L7.4 4.7H5.6l11.1 14.5z"/>' },
-];
-const socialList = () => SOCIALS.filter((s) => /^https:\/\//.test(S[s.key] || ''));
+const socialList = () => SOCIAL_BRANDS.filter((b) => /^https:\/\//.test(S[b.key] || ''));
 function socialLinks(extraClass = '') {
   const list = socialList();
   if (!list.length) return '';
-  return `<div class="socials ${extraClass}">${list.map((s) => `<a href="${esc(S[s.key])}" target="_blank" rel="noopener me" title="${s.name}" aria-label="${s.name}" style="--sc:${s.color}"><svg viewBox="0 0 24 24" aria-hidden="true">${s.svg}</svg></a>`).join('')}</div>`;
+  return `<div class="socials ${extraClass}">${list.map((b) => `<a href="${esc(S[b.key])}" target="_blank" rel="noopener me" title="${b.name}" aria-label="${b.name}" style="--sb:${socialBg(b)};--sc:${b.color}">${socialSvg(b)}</a>`).join('')}</div>`;
 }
 
 const waHref = () => `https://wa.me/88${esc(S.whatsapp_number)}?text=${encodeURIComponent((lang === 'bn' ? 'হ্যালো ' : 'Hello ') + (L(S, 'shop_name') || ''))}`;
