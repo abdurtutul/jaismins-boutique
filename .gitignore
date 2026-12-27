@@ -12,6 +12,7 @@ mother-shop-data/
 # secrets and local settings
 .env
 .env.*
+.dev.vars
 *.key
 .claude/
 netlify.toml

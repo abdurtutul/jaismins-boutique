@@ -1,0 +1,31 @@
+# Jaismin's Boutique on Cloudflare Workers (free plan).
+# Website files come from public/; /api/* and /uploads/* are handled by src/index.js.
+name = "www"
+main = "src/index.js"
+compatibility_date = "2025-12-01"
+compatibility_flags = ["nodejs_compat"]
+workers_dev = true
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+run_worker_first = ["/api/*", "/uploads/*"]
+
+# Orders, products, customers, settings
+[[d1_databases]]
+binding = "DB"
+database_name = "jaismins-boutique"
+database_id = "9d81ee12-d9a6-4721-87e4-672fcca3ae44"
+migrations_dir = "migrations"
+
+# Photos and videos ("up:<file>") and daily backups ("backup:<date>")
+[[kv_namespaces]]
+binding = "SHOP"
+id = "bd9a4490d2a049049795694435413327"
+
+# Daily backup at 00:00 Bangladesh time (18:00 UTC)
+[triggers]
+crons = ["0 18 * * *"]
+
+[observability]
+enabled = true

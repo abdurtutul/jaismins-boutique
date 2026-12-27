@@ -2,14 +2,14 @@
 
 This guide is for the shop owner. You don't need any coding knowledge.
 
-## Every day
-1. **Turn the shop on.** Double-click `start-shop.bat`. A window opens.
-   - Keep that window open. If you close it, the shop goes offline.
-   - When the window says the shop is online, customers can order at **https://www.jaismins-boutique.workers.dev**.
-2. **Open the admin panel** at `/admin` on the same address. On the shop PC you can also use http://localhost:3000/admin.
-3. **Check the Dashboard.** It shows bKash payments to verify, orders to process, and cash to collect. A sound plays when a new order arrives.
+## The shop is always on
+The shop is at **https://www.jaismins-boutique.workers.dev** and the admin panel is at **/admin** on the same address.
 
-If the internet drops, the window reconnects by itself within about two minutes. If the PC is off, the website still opens, but it says the shop is closed and customers can't order.
+The whole shop runs on Cloudflare, so you don't need to keep any computer on. Customers can order day and night. You can manage everything from your phone or any computer: open the admin link and sign in.
+
+## Every day
+1. Open the admin panel and look at the **Dashboard**. It shows bKash payments to verify, orders to process, and cash to collect. Keep the admin page open and a sound plays when a new order arrives.
+2. Handle the new orders (see below).
 
 ## Handling an order
 | Step | What to do |
@@ -24,26 +24,20 @@ If the internet drops, the window reconnects by itself within about two minutes.
 Fake orders: block the phone number from the order page or from **Customers**. A blocked number can't place orders.
 
 ## Products and the look of the shop
-- **Products.** Add a name in English and Bangla, price, sale price, stock, sizes and up to 8 photos. Square photos look best.
+- **Products.** Add a name in English and Bangla, price, sale price, stock, sizes and up to 8 photos. Square photos look best, up to 5 MB each.
 - **Categories and Coupons.** Create discount codes with a minimum order, a usage limit and an expiry date.
 - **Ads.** Slider, banner or popup ads, with start and end dates. You can see how many people viewed and clicked each one.
 - **Branding.**
-  - Logo, home page photo, and home page video (upload one, or paste a YouTube link).
+  - Logo, home page photo, and home page video (upload one up to 24 MB, or paste a YouTube link).
   - Brand colour: the whole website follows this one colour.
   - Home page text and the announcement bar.
 - **Settings.** Shop name, bKash number, WhatsApp number, delivery charges, and the free-delivery limit.
 
 ## Safety
 - Never share your admin password. Change it in **Settings → Change password**.
-- After 5 wrong passwords, logins from that connection are locked for 15 minutes. You are never locked out on the shop PC itself.
-- The database is backed up once a day into the `backups` folder, and the newest 30 copies are kept. You can also download a backup from **Settings**.
-- Copy the `backups` folder to a USB drive or Google Drive now and then.
+- After 5 wrong passwords, sign-in is locked for 15 minutes from that phone or computer.
+- **Locked out or forgot the password?** Whoever manages the code can run `npm run create-admin -- <username>` on their computer. It sets a new password and removes the lock.
 
-## Where your data lives
-| What | Where |
-|---|---|
-| Database (orders, customers, products) | `C:\Users\<you>\mother-shop-data\shop.db` |
-| Photos and videos | the `uploads` folder |
-| Daily backups | the `backups` folder |
-
-The database is kept outside OneDrive on purpose, because syncing a database while it's in use can damage it.
+## Backups
+- A backup is saved automatically **every night**, and the last 7 days are kept on Cloudflare.
+- **Settings → Download backup now** gives you a copy at any time. Download one now and then and keep it on Google Drive or a USB drive.

@@ -6,13 +6,13 @@
 
 **A complete online shop with an admin panel for a small Bangladeshi business selling handmade dresses, ornaments and homemade food.**
 
-Bangla & English · bKash & Cash on Delivery · Courier and fake-order tools · runs on one PC, online through Cloudflare
+Bangla & English · bKash & Cash on Delivery · Courier and fake-order tools · runs entirely on Cloudflare's free plan, no server or PC needed
 
-![Node.js](https://img.shields.io/badge/Node.js-%E2%89%A522.13-339933?logo=nodedotjs&logoColor=white)
-![Express](https://img.shields.io/badge/Express-5-000000?logo=express&logoColor=white)
-![SQLite](https://img.shields.io/badge/SQLite-node%3Asqlite-003B57?logo=sqlite&logoColor=white)
 ![Cloudflare Workers](https://img.shields.io/badge/Cloudflare-Workers-F38020?logo=cloudflare&logoColor=white)
+![Cloudflare D1](https://img.shields.io/badge/database-D1%20(SQLite)-003B57?logo=sqlite&logoColor=white)
+![Workers KV](https://img.shields.io/badge/files-Workers%20KV-F38020?logo=cloudflare&logoColor=white)
 ![No frontend framework](https://img.shields.io/badge/frontend-vanilla%20JS-F7DF1E?logo=javascript&logoColor=black)
+![Cost](https://img.shields.io/badge/hosting-%E0%A7%B30%20%2F%20month-2f6a6b)
 
 **[Live shop →](https://www.jaismins-boutique.workers.dev)**
 
@@ -30,14 +30,15 @@ Bangla & English · bKash & Cash on Delivery · Courier and fake-order tools · 
 - [Why this exists](#why-this-exists)
 - [Features](#features)
 - [Screenshots](#screenshots)
-- [Quick start](#quick-start)
-- [Going online](#going-online)
 - [Architecture](#architecture)
+- [Quick start](#quick-start)
+- [Deploy your own](#deploy-your-own)
 - [Project structure](#project-structure)
-- [Configuration](#configuration)
+- [Commands](#commands)
 - [API overview](#api-overview)
 - [Security](#security)
 - [Data and backups](#data-and-backups)
+- [Free-plan limits](#free-plan-limits)
 - [Roadmap](#roadmap)
 
 ## Why this exists
@@ -47,7 +48,7 @@ Most small Bangladeshi sellers run on Facebook pages and Messenger. This project
 - **Couriers** such as Steadfast, Pathao and RedX are used through a CSV upload.
 - **Everything works in Bangla and English.**
 
-There is no monthly platform fee and no build step. It runs on the seller's own PC.
+It costs nothing to run. The whole shop lives on Cloudflare's free plan: the website, the database, the photos and the daily backups. It is online 24/7, even when the owner's computer is off.
 
 ## Features
 
@@ -82,99 +83,76 @@ There is no monthly platform fee and no build step. It runs on the seller's own 
 | **Products** | **Shop** |
 | ![Products](docs/screenshots/admin-products.png) | ![Shop](docs/screenshots/shop-desktop.png) |
 
-## Quick start
-You need **Node.js 22.13 or newer**. The database uses Node's built-in `node:sqlite`, so there is nothing to compile.
-
-```bash
-git clone https://github.com/abdurtutul/jaismins-boutique.git
-cd jaismins-boutique
-npm install
-npm run dev        # restarts when server.js or db.js changes
-# or: npm start
-```
-
-| Page | Address |
-|---|---|
-| Shop | http://localhost:3000 |
-| Admin panel | http://localhost:3000/admin |
-
-On the first visit to `/admin`, you create the admin account. This only works from the computer running the shop, so nobody can do it from the internet. The database starts with 6 sample products.
-
-> **Windows tip:** if `yarn dev` or `npm run dev` is blocked by PowerShell's execution policy, run `yarn.cmd dev` / `npm.cmd run dev`, or allow local scripts with `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`.
-
-## Going online
-The shop runs on the owner's PC. To put it online, you need:
-- **Cloudflare Tunnel** to reach the PC. It is free and needs no router changes.
-- A **Cloudflare Worker** to give the shop a fixed address.
-
-```text
-start-shop.bat  →  go-online.ps1
-  1. starts the shop (node server.js)
-  2. opens a free Cloudflare quick tunnel to localhost:3000
-  3. uploads the website files to the Worker (wrangler deploy)
-  4. stores the tunnel address in Workers KV
-  5. every 30 s checks the tunnel; if it drops, opens a new one and updates KV
-```
-
-**One-time setup:**
-1. Install the tools: `winget install Cloudflare.cloudflared` and `npm i -g wrangler`.
-2. Run `wrangler login`.
-3. Create the KV namespace: `cd cloudflare && wrangler kv namespace create SHOP`. Put its id in `cloudflare/wrangler.toml`.
-4. Copy the key from `~/mother-shop-data/proxy.key` into the Worker: `wrangler secret put SHOP_PROXY_KEY`. The key file is created the first time `go-online.ps1` runs.
-5. Double-click `start-shop.bat`.
-
-**When the PC is off, the shop still shows.** Every 2 minutes, `cloudflare/sync-snapshot.mjs` copies the public data to Workers KV: settings, categories, products, ads, reviews and photos. It only copies what changed. While the PC is off, the Worker answers from that copy:
-- Visitors can browse, search and open products.
-- A banner says that ordering is paused and gives the WhatsApp number.
-- Placing orders, accounts and the admin panel work again as soon as the PC is back.
-
 ## Architecture
 
 ```mermaid
 flowchart LR
-  V[Visitor's browser] -->|HTML, CSS, JS| W[Cloudflare Worker<br/>static assets]
-  V -->|/api/*  /uploads/*| W
-  W -->|current tunnel URL| KV[(Workers KV)]
-  W -->|+ secret key + real visitor IP| T[cloudflared<br/>quick tunnel]
-  T --> S[Express 5 server<br/>on the shop PC]
-  S --> DB[(SQLite<br/>shop.db)]
-  S --> U[/uploads/<br/>photos/]
-  G[go-online.ps1] -. starts & watches .-> T
-  G -. writes tunnel URL .-> KV
+  V[Visitor's browser] -->|HTML, CSS, JS| A[Workers Static Assets<br/>public/]
+  V -->|/api/*| W[Worker<br/>src/index.js]
+  V -->|/uploads/*| W
+  W --> D[(Cloudflare D1<br/>orders, products,<br/>customers, settings)]
+  W --> K[(Workers KV<br/>photos & videos,<br/>daily backups)]
+  C[Cron, 00:00 BD time] -.-> W
 ```
 
-- **No frontend framework.** The storefront and the admin panel are hash-routed single-page apps in plain JavaScript, with one CSS file each.
-- **One brand colour.** `brand.js` turns it into accent, dark, soft and tint shades, and works out a readable text colour to put on top.
-- **Database migrations run on start.** `db.js` adds new tables and columns to an existing database without losing data.
+- **One Worker does everything.** Static files are served by Cloudflare directly. `/api/*` and `/uploads/*` run `src/index.js`: a small router plus the shop logic, with no framework.
+- **D1 is SQLite.** The schema lives in `migrations/`. Writes that belong together go into one atomic `batch`: an order, its items, the stock change and its history entry. `CHECK (stock >= 0)` makes the database itself refuse to sell the last piece twice.
+- **Bangladesh time.** Timestamps are stored in UTC+6 (`datetime('now','+6 hours')`), so "today" in reports means today in Dhaka.
+- **No frontend framework.** The storefront and the admin panel are hash-routed single-page apps in plain JavaScript, with one CSS file each. `brand.js` turns one brand colour into the whole palette.
+
+## Quick start
+You need **Node.js 22.13+** and the Cloudflare command line, **wrangler**: `npm i -g wrangler`.
+
+```bash
+git clone https://github.com/abdurtutul/jaismins-boutique.git
+cd jaismins-boutique
+npm run dev                                   # local D1 + KV, http://localhost:8787
+npm run create-admin -- you@example.com --local
+```
+
+Open http://localhost:8787 for the shop and http://localhost:8787/admin for the admin panel. Locally, wrangler simulates D1 and KV, so nothing touches the live shop.
+
+## Deploy your own
+1. `wrangler login`
+2. Create the database and the file store, then put their ids in `wrangler.toml`:
+   ```bash
+   wrangler d1 create jaismins-boutique --location apac
+   wrangler kv namespace create SHOP
+   ```
+3. `npm run deploy`. This creates the tables and uploads the Worker.
+4. `npm run create-admin -- <username>`. It asks for a password.
+5. Open `https://<name>.<your-subdomain>.workers.dev/admin`, sign in, and set the shop name, bKash number, delivery charges and logo.
+
+Coming from the old PC version? `npm run migrate-from-pc` copies `~/mother-shop-data/shop.db` and the `uploads/` folder into D1 and KV. That version is kept in git as the tag `pc-version`.
 
 ## Project structure
 ```text
-├── server.js            Express API, uploads, sessions; serves public/
-├── db.js                SQLite schema + migrations, settings, password hashing, daily backups
-├── public/
-│   ├── index.html       storefront shell
-│   ├── shop.js          storefront app (routing, cart, checkout, EN/BN text)
-│   ├── shop.css
-│   ├── brand.js         brand colour → full palette, favicon
-│   └── admin/           admin panel (index.html, admin.js, admin.css, brand-logo.webp)
-├── cloudflare/
-│   ├── worker.js        serves the site, forwards /api + /uploads to the shop PC
-│   └── wrangler.toml
-├── go-online.ps1        starts server + tunnel and keeps the Worker pointed at the PC
-├── start-shop.bat       double-click launcher
-├── branding/            logo files (full logo, emblem, SVG)
-└── docs/
-    ├── USER-GUIDE.md    how to run the shop day to day (for the shop owner)
-    └── screenshots/
+├── src/
+│   ├── index.js         router + every API route, uploads, daily backup (Cron)
+│   ├── lib.js           D1 helpers, input cleaning, cookies, Bangladesh time, KV uploads, settings
+│   └── password.js      PBKDF2 password hashing (Web Crypto)
+├── migrations/
+│   └── 0001_init.sql    D1 schema
+├── public/              everything the browser loads (served by Cloudflare)
+│   ├── index.html · shop.js · shop.css · brand.js
+│   ├── admin/           admin panel (index.html, admin.js, admin.css, brand-logo.webp)
+│   └── _headers         security headers for static files
+├── scripts/
+│   ├── create-admin.mjs     add an admin or reset a password
+│   └── migrate-from-pc.mjs  one-time copy from the PC version
+├── wrangler.toml        Worker, D1, KV and Cron settings
+├── branding/            logo files
+└── docs/                owner's guide + screenshots
 ```
 
-## Configuration
-| Variable | Default | What it does |
-|---|---|---|
-| `PORT` | `3000` | HTTP port |
-| `HOST` | `127.0.0.1` | Bind address. Keep it local; the tunnel reaches it. |
-| `SHOP_DATA_DIR` | `~/mother-shop-data` | Where `shop.db` lives. It is kept outside OneDrive or Dropbox on purpose, because sync tools can corrupt a database that is in use. |
-| `SHOP_PROXY_KEY` | *(set by go-online.ps1)* | Shared secret. Lets the server trust the visitor IP that the Worker sends. |
+## Commands
+| Command | What it does |
+|---|---|
+| `npm run dev` | Run the shop on this computer with a local copy of the database |
+| `npm run deploy` | Apply new database migrations, then put the latest code online |
+| `npm run create-admin -- <user>` | Add an admin, or set a new password and remove a login lock (add `--local` for the local copy) |
+| `npm run backup` | Download the live database as SQL into `backups/` |
+| `npm run logs` | Watch live errors and requests |
 
 Shop settings (name, bKash number, delivery charges, colours…) are edited in the admin panel, not in files.
 
@@ -191,37 +169,50 @@ Shop settings (name, bKash number, delivery charges, colours…) are edited in t
 **Admin** (`/api/admin`, needs an admin session): `stats`, `reports`, `orders` (list, detail, `PATCH`, bulk, `orders.csv`), `products` (+ images, stock), `categories`, `coupons`, `ads`, `reviews`, `customers`, `blocked`, `settings`, `branding/:kind`, `backup`.
 
 ## Security
-- **Passwords** are hashed with **scrypt**, using a salt for each password.
-- **Sessions** are random tokens stored as SHA-256 hashes, in `HttpOnly` + `SameSite` cookies. Cookies are `Secure` over HTTPS.
-- **Brute force.** 5 wrong logins lock that IP for 15 minutes. The owner is never locked out on the shop PC itself.
-- **Fake orders.** Each visitor IP can place at most 8 orders per hour, and blocked phone numbers cannot order.
-- **Uploads.** Images and videos are checked for type and size, renamed to random names, and old files are deleted when replaced.
-- **Links.** Ad links must be `https://` or an internal `#/` route, so `javascript:` is rejected. YouTube links are reduced to the 11-character video ID before saving.
-- **Visitor IP.** The Worker's `X-Shop-Client-IP` header is trusted only with the secret key. That stops anyone getting around the limits by faking their IP.
-- **First admin account** can only be created from `localhost`.
-- **Response headers:** `X-Content-Type-Options`, `X-Frame-Options: DENY`, and `Referrer-Policy`.
+- **Passwords** use PBKDF2-SHA256 with 20,000 rounds and a random salt for each one. That takes about 4 ms, which fits the free plan's 10 ms CPU limit. Old scrypt hashes from the PC version are replaced at the user's next login.
+- **Sessions** are random tokens, stored only as SHA-256 hashes, in `HttpOnly` + `SameSite` + `Secure` cookies.
+- **Brute force.** 5 wrong logins lock that visitor for 15 minutes. The lock is kept in D1, so every Cloudflare location sees it. `npm run create-admin` removes it.
+- **Fake orders.** At most 8 orders per hour per visitor IP, and blocked phone numbers cannot order.
+- **Overselling.** Stock and coupon limits are `CHECK` constraints, and each order is one atomic batch.
+- **Uploads.** File type and size are checked (images 5 MB, video 24 MB), names are random, and replaced files are deleted.
+- **Links.** Ad links must be `https://` or an internal `#/` route, so `javascript:` is rejected. YouTube links are reduced to the 11-character video ID.
+- **First admin** is created from the owner's computer (`npm run create-admin`), never through the website.
+- **Headers:** `X-Content-Type-Options`, `X-Frame-Options: DENY` and `Referrer-Policy` on every response.
 
 ## Data and backups
-- **Database:** `SHOP_DATA_DIR/shop.db` (SQLite in WAL mode).
-- **Automatic backups:** once a day into `backups/`. The newest 30 are kept. The admin panel can also download a backup.
-- **Photos:** `uploads/`.
-- `backups/`, `uploads/` and `*.db` are **git-ignored**, because they hold customer names, phone numbers and addresses.
+- **Every night at 00:00 Bangladesh time**, a Cron Trigger saves a JSON copy of all shop data in KV. The newest 7 are kept.
+- **Admin → Settings → Download backup** gives the same JSON file at any time.
+- **`npm run backup`** downloads the full database as SQL.
+- **D1 Time Travel** can roll the database back to any minute in the last 7 days: `wrangler d1 time-travel restore jaismins-boutique --timestamp=<time>`.
+- Backups, `uploads/` and `*.db` files are **git-ignored**, because they hold customer names, phone numbers and addresses.
+
+## Free-plan limits
+These are comfortable for a small shop:
+
+| | Free per day | A busy day here |
+|---|---|---|
+| Requests | 100,000 | a few thousand |
+| D1 reads / writes | 5 million / 100,000 | about 10 writes per order |
+| D1 storage | 5 GB | a few MB |
+| KV storage | 1 GB (25 MB per file) | photos and videos |
+
+To fit them, each request uses at most about 15 database queries, related writes go in one batch, and password hashing stays under 10 ms of CPU time.
 
 ## Roadmap
+- [x] Fully cloud-hosted (Workers + D1 + KV), so the shop runs with the PC off
 - [ ] Size guide pop-up and a "model is 5'4" wearing M" note on product pages
 - [ ] Fabric, care and making-time tabs on product pages
 - [ ] Custom measurements at checkout for made-to-order dresses
 - [ ] "Tell me when it's back" sign-up for sold-out items
 - [ ] Return/exchange policy, FAQ and "Our story" pages
-- [ ] Product previews when a product is shared on Facebook or WhatsApp (server-side meta tags) + Facebook Pixel
+- [ ] Product previews when shared on Facebook or WhatsApp (server-side meta tags) + Facebook Pixel
 - [ ] Sub-categories (Clothes → Three-piece / Kurti / Saree…)
 - [ ] Manual Nagad and Rocket payments
 - [ ] Delivery only inside Dhaka for food items
-- [ ] Fully cloud-hosted option (Workers + D1 + KV) so the shop runs with the PC off
 
 ---
 
 <div align="center">
 Made in Bangladesh 🇧🇩 for <b>Jaismin's Boutique</b>, handmade dresses & ornaments.<br>
-Owner's guide (Bangla-friendly, step by step): <a href="docs/USER-GUIDE.md">docs/USER-GUIDE.md</a>
+Owner's guide (step by step): <a href="docs/USER-GUIDE.md">docs/USER-GUIDE.md</a>
 </div>

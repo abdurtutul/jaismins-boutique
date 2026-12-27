@@ -48,7 +48,7 @@ function showAuth(isSetup, local = true) {
   $('#authTitle').textContent = isSetup ? 'Create your admin account' : 'Sign in';
   $('#authSub').textContent = isSetup
     ? (local ? 'First time here! Choose a username and a strong password (at least 8 characters). Write it down somewhere safe.'
-             : 'First-time setup must be done on the shop computer: open http://localhost:3000/admin there.')
+             : 'Create the first admin account from your computer: run  npm run create-admin -- <username>  in the project folder.')
     : 'Enter your details to manage your shop.';
   $('#confirmWrap').hidden = !isSetup;
   $('#authBtn').textContent = isSetup ? 'Create account' : 'Sign in to your account';
@@ -990,7 +990,7 @@ async function branding() {
               ? `<img src="https://i.ytimg.com/vi/${esc(s.hero_youtube)}/hqdefault.jpg" alt=""><span class="yt-badge">▶ YouTube</span>`
               : '<span>No video — the home page uses the photo, or an animated colour background</span>'}</div>
           <div class="grow"><b>🎬 Home page background video</b><p class="muted sm">A short, silent clip that plays in a loop behind the headline — e.g. your products, your workshop, fabric moving.
-            MP4, up to 40 MB. 10–20 seconds and 1280–1920 px wide is ideal. Phones with "reduce motion" see the photo instead.</p>
+            MP4, up to 24 MB. 10–20 seconds and 1280–1920 px wide is ideal. Phones with "reduce motion" see the photo instead.</p>
             <label class="btn sm">${s.hero_video ? 'Change video' : 'Upload video'}<input type="file" accept="video/mp4,video/webm" id="videoIn" hidden></label>
             ${s.hero_video ? '<button type="button" class="btn sm red-o" data-remove="video">Remove</button>' : ''}
             <p class="muted sm" id="videoMsg"></p>
@@ -1070,7 +1070,7 @@ async function branding() {
   $('#videoIn').addEventListener('change', async (e) => {
     const file = e.target.files[0];
     if (!file) return;
-    if (file.size > 40 * 1024 * 1024) { toast('Video is too large (max 40 MB)', true); return; }
+    if (file.size > 24 * 1024 * 1024) { toast('Video is too large (max 24 MB)', true); return; }
     const fd = new FormData();
     fd.set('video', file);
     $('#videoMsg').textContent = '⏳ Uploading… please wait';
@@ -1138,7 +1138,7 @@ async function settings() {
     </form>
 
     <section class="card settings-narrow"><h2>💾 Backup</h2>
-      <p class="muted">The shop saves a backup automatically every day into the <b>backups</b> folder (synced to your OneDrive). You can also download one now and keep it on a USB drive or Google Drive.</p>
+      <p class="muted">Your shop lives on Cloudflare and saves a backup automatically every night (the last 7 days are kept). You can also download one now and keep it on a USB drive or Google Drive.</p>
       <a class="btn" href="/api/admin/backup">⬇ Download backup now</a>
     </section>`;
 
