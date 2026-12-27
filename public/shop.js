@@ -7,6 +7,7 @@ const T = {
     nav_home: 'Home', nav_shop: 'Shop', track: 'Track order', search: 'Search products…', account: 'My account',
     login: 'Log in', register: 'Create account', logout: 'Log out', cart: 'Cart', all: 'All', allProducts: 'All products',
     shopNow: 'Shop now', viewAll: 'View all', heroTitle: 'Welcome to {shop}',
+    collections: 'Collections', explore: 'Explore',
     shopByCategory: 'Shop by category', featured: 'Featured picks', newArrivals: 'New arrivals', productsCount: '{n} products',
     perkDelivery: 'Home delivery', perkCod: 'Cash on delivery', perkCodSub: 'Pay when you receive it',
     perkBkash: 'bKash payment', perkBkashSub: 'Quick and easy', perkTrack: 'Order tracking', perkTrackSub: 'Check your order status anytime',
@@ -63,6 +64,7 @@ const T = {
     nav_home: 'হোম', nav_shop: 'শপ', track: 'অর্ডার ট্র্যাক', search: 'পণ্য খুঁজুন…', account: 'আমার অ্যাকাউন্ট',
     login: 'লগইন', register: 'অ্যাকাউন্ট খুলুন', logout: 'লগআউট', cart: 'কার্ট', all: 'সব', allProducts: 'সব পণ্য',
     shopNow: 'কেনাকাটা করুন', viewAll: 'সব দেখুন', heroTitle: '{shop}-এ স্বাগতম',
+    collections: 'কালেকশন', explore: 'দেখুন',
     shopByCategory: 'ক্যাটাগরি অনুযায়ী কিনুন', featured: 'বাছাই করা পণ্য', newArrivals: 'নতুন এসেছে', productsCount: '{n}টি পণ্য',
     perkDelivery: 'হোম ডেলিভারি', perkCod: 'ক্যাশ অন ডেলিভারি', perkCodSub: 'পণ্য হাতে পেয়ে টাকা দিন',
     perkBkash: 'বিকাশ পেমেন্ট', perkBkashSub: 'দ্রুত ও সহজ', perkTrack: 'অর্ডার ট্র্যাকিং', perkTrackSub: 'যেকোনো সময় অর্ডারের অবস্থা দেখুন',
@@ -463,6 +465,16 @@ function initReveal() {
   els.forEach((e) => io.observe(e));
 }
 
+// thin gold line icons for the home page (Home A design)
+const luxSvg = (d) => `<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const LUX = {
+  cash: luxSvg('<rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/>'),
+  phone: luxSvg('<rect x="6" y="2" width="12" height="20" rx="2"/><path d="M10 18h4"/>'),
+  truck: luxSvg('<path d="M2 7h11v9H2zM13 10h4l3 3v3h-7z"/><circle cx="6" cy="18" r="1.6"/><circle cx="17" cy="18" r="1.6"/>'),
+  box: luxSvg('<path d="M12 3c3 3 7 3 7 3v6c0 5-7 9-7 9s-7-4-7-9V6s4 0 7-3z"/><path d="m9 12 2 2 4-4"/>'),
+  bag: luxSvg('<path d="M5 8h14l-1 12H6z"/><path d="M9 8a3 3 0 0 1 6 0"/>'),
+};
+
 async function home() {
   const recentIds = recent.get().slice(0, 4);
   const [featured, latest, sale, viewed, ads, top] = await Promise.all([
@@ -473,8 +485,6 @@ async function home() {
   const shop = L(S, 'shop_name');
   const title = L(S, 'hero_title') || t('heroTitle', { shop });
   const sub = L(S, 'hero_subtitle') || L(S, 'tagline');
-  const withImg = [...featured, ...latest].filter((p) => p.image).filter((p, i, a) => a.findIndex((x) => x.id === p.id) === i);
-  const totalProducts = CATS.reduce((a, c) => a + c.product_count, 0);
   const slides = ads.filter((a) => a.placement === 'slider');
   const banners = ads.filter((a) => a.placement === 'banner');
   const popup = ads.find((a) => a.placement === 'popup');
@@ -490,44 +500,36 @@ async function home() {
     ? `<video class="hero-media" id="heroVideo" muted loop playsinline preload="metadata" ${S.hero_image ? `poster="/uploads/${esc(S.hero_image)}"` : ''}><source src="/uploads/${esc(S.hero_video)}" type="${S.hero_video.endsWith('.webm') ? 'video/webm' : 'video/mp4'}"></video>`
     : ytId ? `<div class="hero-media hero-yt">${ytPoster}${calm ? '' : `<iframe id="heroYt" src="https://www.youtube-nocookie.com/embed/${ytId}?${ytParams}" title="" tabindex="-1" aria-hidden="true" allow="autoplay; encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin"></iframe>`}</div>`
     : S.hero_image ? `<img class="hero-media kenburns" src="/uploads/${esc(S.hero_image)}" alt="">` : '';
-  // up to 3 floating cards: products with photos first, then categories
-  const floats = [...withImg.slice(0, 3).map((p) => ({ p })), ...CATS.map((c) => ({ c }))].slice(0, 3).map(({ p, c }, i) => (p
-    ? `<a href="#/p/${p.id}" class="float-card f${i}"><img src="/uploads/${esc(p.image)}" alt=""><div><b>${esc(L(p, 'name'))}</b><span>${money(p.price)}${p.old_price > p.price ? ` <s>${money(p.old_price)}</s>` : ''}</span></div></a>`
-    : `<a href="#/c/${esc(c.slug)}" class="float-card emoji f${i}"><span>${esc(c.icon)}</span><div><b>${esc(L(c, 'name'))}</b><span>${t('productsCount', { n: num(c.product_count) })}</span></div></a>`)).join('');
+  const eyebrow = CATS.map((c) => L(c, 'name')).join(' · ') || L(S, 'tagline');
   const perks = [
-    ['🚚', S.free_delivery_min > 0 ? t('perkFree', { amt: money(S.free_delivery_min) }) : t('perkDelivery'), `${esc(L(S, 'area_inside'))} ${money(S.delivery_inside)} · ${esc(L(S, 'area_outside'))} ${money(S.delivery_outside)}`],
-    S.cod_enabled && ['💵', t('perkCod'), t('perkCodSub')],
-    S.bkash_enabled && ['📱', t('perkBkash'), t('perkBkashSub')],
-    ['📦', t('perkTrack'), t('perkTrackSub')],
+    S.cod_enabled && ['cash', t('perkCod'), t('perkCodSub')],
+    S.bkash_enabled && ['phone', t('perkBkash'), t('perkBkashSub')],
+    ['truck', S.free_delivery_min > 0 ? t('perkFree', { amt: money(S.free_delivery_min) }) : t('perkDelivery'), `${esc(L(S, 'area_inside'))} ${money(S.delivery_inside)} · ${esc(L(S, 'area_outside'))} ${money(S.delivery_outside)}`],
+    ['box', t('perkTrack'), t('perkTrackSub')],
   ].filter(Boolean);
 
-  app.innerHTML = `
-    <section class="hero2 ${media ? 'has-media' : ''}">
+  document.body.classList.add('is-home');
+  app.innerHTML = `<div class="luxe">
+    <section class="hero2 lux-hero ${media ? 'has-media' : ''}">
       <div class="hero-bg" aria-hidden="true">
         <div class="aurora"><i></i><i></i><i></i><i></i></div>
         ${media}
-        <div class="hero-shade"></div><div class="hero-dots"></div>
+        <div class="hero-shade"></div>
       </div>
-      <div class="wrap hero2-inner">
+      <div class="wrap lux-hero-inner">
         <div class="hero-copy rise">
-          ${CATS.length ? `<span class="glass-chip">${CATS.map((c) => esc(c.icon) + ' ' + esc(L(c, 'name'))).join('  ·  ')}</span>` : ''}
+          ${eyebrow ? `<p class="lux-eyebrow">${esc(eyebrow)}</p>` : ''}
           <h1>${esc(title)}</h1>
           ${sub ? `<p class="lead">${esc(sub)}</p>` : ''}
           <div class="hero-ctas">
-            <a class="btn light lg" href="#/shop">${t('shopNow')} →</a>
-            <a class="btn glass lg" href="#/track">${t('track')}</a>
-          </div>
-          <div class="hero-stats">
-            <div><b>${num(totalProducts)}+</b><span>${t('statProducts')}</span></div>
-            <div><b>${num(CATS.length)}</b><span>${t('statCats')}</span></div>
-            ${S.cod_enabled ? `<div><b>💵</b><span>${t('perkCod')}</span></div>` : S.bkash_enabled ? `<div><b>📱</b><span>${t('perkBkash')}</span></div>` : ''}
+            <a class="btn gold lg" href="#/shop">${t('shopNow')}</a>
+            <a class="btn line lg" href="#/track">${t('track')}</a>
           </div>
         </div>
-        <div class="hero-float">${floats}</div>
       </div>
     </section>
 
-    <section class="wrap perks">${perks.map(([i, a, b]) => `<div class="perk"><span class="perk-ico">${i}</span><div><b>${a}</b><small>${b}</small></div></div>`).join('')}</section>
+    <section class="lux-trust"><div class="wrap lux-trust-grid">${perks.map(([i, a, b]) => `<div class="lux-perk">${LUX[i]}<div><b>${a}</b><small>${b}</small></div></div>`).join('')}</div></section>
 
     ${slides.length ? `<section class="wrap sec ad-slider-wrap reveal" id="adSliderWrap">
       <div class="ad-slider">${slides.map((a) => adHtml(a, 'slide')).join('')}</div>
@@ -535,28 +537,28 @@ async function home() {
         <div class="sl-dots">${slides.map((_, i) => `<button aria-label="${i + 1}"></button>`).join('')}</div>` : ''}
     </section>` : ''}
 
-    ${CATS.length ? `<section class="wrap sec reveal">${secHead(t('shopByCategory'), '#/shop')}
+    ${CATS.length ? `<section class="wrap sec reveal"><div class="lux-head"><p class="lux-eyebrow">${t('collections')}</p><h2>${t('shopByCategory')}</h2></div>
       <div class="cat-grid">${CATS.map((c) => `<a href="#/c/${esc(c.slug)}" class="cat-tile ${c.cover ? 'has-img' : ''}">
         ${c.cover ? `<img src="/uploads/${esc(c.cover)}" alt="" loading="lazy">` : `<span class="cat-emoji">${esc(c.icon)}</span>`}
-        <div class="cat-label"><b>${esc(L(c, 'name'))}</b><small>${t('productsCount', { n: num(c.product_count) })}</small></div></a>`).join('')}
+        <div class="cat-label"><b>${esc(L(c, 'name'))}</b><small>${t('productsCount', { n: num(c.product_count) })} · ${t('explore')} →</small></div></a>`).join('')}
       </div></section>` : ''}
 
-    ${featured.length ? `<section class="wrap sec reveal">${secHead('⭐ ' + t('featured'), '#/shop')}${grid(featured)}</section>` : ''}
+    ${featured.length ? `<section class="wrap sec reveal">${secHead(t('featured'), '#/shop')}${grid(featured)}</section>` : ''}
     ${banners.length ? `<section class="wrap sec reveal"><div class="ad-banners n${Math.min(banners.length, 4)}">${banners.map((a) => adHtml(a, 'banner')).join('')}</div></section>` : ''}
-    ${sale.length ? `<section class="wrap sec reveal">${secHead('🔥 ' + t('onSale'), '#/sale')}${grid(sale)}</section>` : ''}
-    <section class="wrap sec reveal">${secHead('🆕 ' + t('newArrivals'), '#/shop/new')}${grid(latest)}</section>
+    ${sale.length ? `<section class="wrap sec reveal">${secHead(t('onSale'), '#/sale')}${grid(sale)}</section>` : ''}
+    <section class="wrap sec reveal">${secHead(t('newArrivals'), '#/shop/new')}${grid(latest)}</section>
 
-    ${top.length ? `<section class="wrap sec reveal">${secHead('💬 ' + t('testimonials'))}
+    ${top.length ? `<section class="wrap sec reveal">${secHead(t('testimonials'))}
       <div class="testi-grid">${top.map((r) => `<figure class="panel testi">
         ${starsHtml(r.rating)}<blockquote>“${esc(r.comment)}”</blockquote>
         <figcaption><span class="avatar xs">${esc((r.name.trim()[0] || '?').toUpperCase())}</span>
           <div><b>${esc(r.name)}</b> <span class="verified">✓</span><a href="#/p/${r.product_id}" class="muted sm">${esc(L(r, 'name'))}</a></div></figcaption>
       </figure>`).join('')}</div></section>` : ''}
 
-    ${viewed.length ? `<section class="wrap sec reveal">${secHead('👀 ' + t('recentlyViewed'))}${grid(viewed)}</section>` : ''}
+    ${viewed.length ? `<section class="wrap sec reveal">${secHead(t('recentlyViewed'))}${grid(viewed)}</section>` : ''}
 
     <section class="how reveal"><div class="wrap"><h2>${t('howTitle')}</h2>
-      <div class="steps">${[['🛍️', 'how1'], ['💳', 'how2'], ['🏠', 'how3']].map(([i, k], n) => `<div class="step"><span class="step-n">${num(n + 1)}</span><span class="step-ico">${i}</span><b>${t(k)}</b><small>${t(k + 's')}</small></div>`).join('')}</div>
+      <div class="steps">${[['bag', 'how1'], ['cash', 'how2'], ['truck', 'how3']].map(([i, k], n) => `<div class="step"><span class="step-n">${num(n + 1)}</span><span class="step-ico">${LUX[i]}</span><b>${t(k)}</b><small>${t(k + 's')}</small></div>`).join('')}</div>
     </div></section>
 
     ${!ME ? `<section class="wrap sec reveal"><div class="join">
@@ -568,7 +570,8 @@ async function home() {
       <div><h3>${t('helpTitle')}</h3><p class="muted">${t('helpSub')}</p>${socialLinks('on-light')}</div>
       <div class="join-btns">${S.contact_phone ? `<a class="btn primary" href="tel:${esc(S.contact_phone)}">📞 ${esc(S.contact_phone)}</a>` : ''}
       ${S.whatsapp_number ? `<a class="btn outline" href="${waHref()}" target="_blank" rel="noopener">WhatsApp</a>` : ''}</div>
-    </div></section>` : ''}`;
+    </div></section>` : ''}
+  </div>`;
 
   // background video: play only if the visitor hasn't asked for less motion
   const v = $('#heroVideo');
@@ -1152,7 +1155,7 @@ function renderChrome() {
   document.documentElement.lang = lang;
   document.title = shop;
   const color = applyBrand(S.brand_color);
-  document.querySelector('meta[name=theme-color]').content = color;
+  document.querySelector('meta[name=theme-color]').content = '#0c2426'; // the dark header
   setFavicon(S.logo, shop.trim()[0], color);
 
   const ann = L(S, 'announcement');
@@ -1215,6 +1218,7 @@ async function route() {
   markNav();
   document.title = L(S, 'shop_name') || 'Shop';
   if (parts[0] !== 'search') $('#searchInput').value = '';
+  document.body.classList.remove('is-home');
   try {
     await renderPage(parts);
   } catch (e) {
