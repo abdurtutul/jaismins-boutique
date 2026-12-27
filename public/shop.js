@@ -1148,7 +1148,8 @@ function renderChrome() {
   document.querySelector('meta[name=theme-color]').content = color;
   setFavicon(S.logo, shop.trim()[0], color);
 
-  const ann = L(S, 'announcement');
+  // shop PC is off: the website shows the cloud copy, and ordering waits until the PC is back
+  const ann = S.offline ? S.offline_message : L(S, 'announcement');
   $('#announce').hidden = !ann;
   $('#announce').textContent = ann;
 

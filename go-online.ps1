@@ -80,6 +80,16 @@ function Publish-Site($tunnelUrl) {
   if (Test-Path $urlFile) { return (Get-Content $urlFile -Raw).Trim() }
   return 'your Cloudflare website'
 }
+# Copies products, settings and photos to Cloudflare, so the shop still shows when this PC is off.
+# Only uploads what changed. Runs at start and then every 2 minutes.
+function Sync-Cloud {
+  $old = $ErrorActionPreference; $ErrorActionPreference = 'Continue'
+  try {
+    $text = (& node (Join-Path $cfDir 'sync-snapshot.mjs') 2>&1 | Out-String).Trim()
+    if ($LASTEXITCODE -ne 0) { Write-Time $text Yellow }
+    elseif ($text -notmatch 'up to date') { Write-Time $text Green }
+  } finally { $ErrorActionPreference = $old }
+}
 function Test-Tunnel($url) {
   try { return (Invoke-WebRequest "$url/api/settings" -UseBasicParsing -TimeoutSec 15).StatusCode -eq 200 } catch { return $false }
 }
@@ -103,6 +113,10 @@ try {
     Write-Host 'Could not open the tunnel (is the internet on?). Will keep trying.' -ForegroundColor Yellow
   }
 
+  Write-Step 'Copying products and photos to Cloudflare (shown when this PC is off)...'
+  Sync-Cloud
+  $nextSync = (Get-Date).AddMinutes(2)
+
   Write-Host ''
   Write-Host '==================================================' -ForegroundColor Green
   if ($online) {
@@ -111,7 +125,8 @@ try {
     Write-Host '  This address never changes. Share it with anyone.' -ForegroundColor Green
   }
   Write-Host '  On this PC:  http://localhost:3000' -ForegroundColor Green
-  Write-Host '  Keep this window open. Closing it closes the shop.' -ForegroundColor Green
+  Write-Host '  Keep this window open. If it is closed or the PC is off,' -ForegroundColor Green
+  Write-Host '  the website still shows the shop, but orders wait.' -ForegroundColor Green
   Write-Host '==================================================' -ForegroundColor Green
   Write-Host ''
 
@@ -121,6 +136,7 @@ try {
   while (-not $server.HasExited) {
     Start-Sleep -Seconds 30
     if ($server.HasExited) { break }
+    if ((Get-Date) -ge $nextSync) { Sync-Cloud; $nextSync = (Get-Date).AddMinutes(2) }
     if ((Get-Date) -lt $graceUntil) { continue }
     $ok = $tunnel.Url -and -not $tunnel.Proc.HasExited -and (Test-Tunnel $tunnel.Url)
     if ($ok) { $fails = 0; continue }

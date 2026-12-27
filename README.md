@@ -123,7 +123,10 @@ start-shop.bat  →  go-online.ps1
 4. Copy the key from `~/mother-shop-data/proxy.key` into the Worker: `wrangler secret put SHOP_PROXY_KEY`. The key file is created the first time `go-online.ps1` runs.
 5. Double-click `start-shop.bat`.
 
-The website files are served by Cloudflare, so the page still opens when the PC is off, and the shop then shows a friendly "shop is closed" message. Orders and admin work only while the PC is on.
+**When the PC is off, the shop still shows.** Every 2 minutes, `cloudflare/sync-snapshot.mjs` copies the public data to Workers KV: settings, categories, products, ads, reviews and photos. It only copies what changed. While the PC is off, the Worker answers from that copy:
+- Visitors can browse, search and open products.
+- A banner says that ordering is paused and gives the WhatsApp number.
+- Placing orders, accounts and the admin panel work again as soon as the PC is back.
 
 ## Architecture
 
