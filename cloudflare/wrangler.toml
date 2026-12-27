@@ -1,0 +1,19 @@
+# Cloudflare Worker for Jaismin's Boutique (see worker.js). Deployed by go-online.ps1.
+name = "www"
+main = "worker.js"
+compatibility_date = "2025-12-01"
+workers_dev = true
+
+# the website files are served straight from Cloudflare (free, not counted as Worker requests);
+# only the shop data and photos run the Worker, which passes them on to the shop PC
+[assets]
+directory = "../public"
+binding = "ASSETS"
+run_worker_first = ["/api/*", "/uploads/*"]
+
+# holds the shop PC's current tunnel address (key "tunnel")
+[[kv_namespaces]]
+binding = "SHOP"
+id = "bd9a4490d2a049049795694435413327"
+
+

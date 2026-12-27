@@ -1,0 +1,30 @@
+# dependencies
+node_modules/
+
+# shop data - customer names, phones, addresses, orders, photos (never commit)
+backups/
+uploads/
+*.db
+*.db-wal
+*.db-shm
+mother-shop-data/
+
+# secrets and local settings
+.env
+.env.*
+*.key
+.claude/
+netlify.toml
+.netlify/
+
+# Cloudflare / tooling caches
+cloudflare/.wrangler/
+.wrangler/
+*.log
+npm-debug.log*
+
+# OS / editor
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/

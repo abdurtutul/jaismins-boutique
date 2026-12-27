@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Admin panel</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/admin/admin.css">
+</head>
+<body>
+  <!-- Login / first-time setup -->
+  <div id="auth" class="auth" hidden>
+    <section class="auth-hero" aria-hidden="true">
+      <div class="auth-stars"></div>
+      <div class="auth-glow"></div>
+      <div class="auth-hero-in">
+        <img src="/admin/brand-logo.webp" alt="" class="auth-logo">
+        <h2 class="auth-welcome">Welcome Back!</h2>
+        <p class="auth-lead">Manage your handmade dresses &amp; ornaments: orders, products and customers, all in one place.</p>
+        <div class="auth-feats">
+          <div class="feat"><span class="fi fi-teal"><svg viewBox="0 0 24 24"><path d="M6 2h9l5 5v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg></span><b>Orders</b><small>bKash &amp; cash on delivery</small></div>
+          <div class="feat"><span class="fi fi-gold"><svg viewBox="0 0 24 24"><path d="M8 3l4 3 4-3 4 4-3 3v11H7V10L4 7z"/></svg></span><b>Products</b><small>Dresses &amp; ornaments</small></div>
+          <div class="feat"><span class="fi fi-rose"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 21v-1a6 6 0 0 1 6-6h2a6 6 0 0 1 6 6v1M16 4a4 4 0 0 1 0 8M22 21v-1a6 6 0 0 0-4-5.6"/></svg></span><b>Customers</b><small>Reviews &amp; history</small></div>
+          <div class="feat"><span class="fi fi-blue"><svg viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg></span><b>Reports</b><small>Sales at a glance</small></div>
+        </div>
+        <div class="auth-stats" id="authStats"></div>
+      </div>
+      <svg class="auth-wave" viewBox="0 0 1440 220" preserveAspectRatio="none"><path d="M0 120 C 240 60, 480 60, 720 110 S 1200 170, 1440 100 V220 H0z"/><path d="M0 160 C 300 110, 600 130, 860 160 S 1260 190, 1440 150 V220 H0z"/></svg>
+    </section>
+    <section class="auth-side">
+      <form id="authForm" class="auth-card">
+        <img src="/admin/brand-logo.webp" alt="" class="auth-logo-sm">
+        <h1 id="authTitle">Sign in</h1>
+        <p id="authSub" class="muted"></p>
+        <label>Email or username<input name="username" autocomplete="username" required placeholder="you@example.com"></label>
+        <label>Password
+          <span class="pw-wrap">
+            <input name="password" type="password" autocomplete="current-password" required placeholder="••••••••">
+            <button type="button" class="pw-eye" id="pwEye" aria-label="Show password" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
+          </span>
+        </label>
+        <label id="confirmWrap" hidden>Type the password again<input name="confirm" type="password" autocomplete="new-password"></label>
+        <p id="authErr" class="err" role="alert"></p>
+        <button class="btn auth-btn" id="authBtn">Sign in to your account</button>
+        <p class="auth-foot">Only shop staff can sign in here. <a href="/">Back to the shop</a></p>
+      </form>
+    </section>
+  </div>
+
+  <!-- Main panel -->
+  <div id="shell" class="shell" hidden>
+    <nav class="side">
+      <div class="side-brand" id="sideBrand"><span class="logo sm">A</span><span>Admin</span></div>
+      <a href="#dashboard" data-nav="dashboard">📊 <span>Dashboard</span></a>
+      <a href="#orders" data-nav="orders">🧾 <span>Orders</span><b id="newBadge" class="nbadge new" hidden></b><b id="verifyBadge" class="nbadge" hidden></b></a>
+      <a href="#products" data-nav="products">👗 <span>Products</span></a>
+      <a href="#categories" data-nav="categories">🗂️ <span>Categories</span></a>
+      <a href="#coupons" data-nav="coupons">🏷️ <span>Coupons</span></a>
+      <a href="#ads" data-nav="ads">📣 <span>Ads</span></a>
+      <a href="#customers" data-nav="customers">👥 <span>Customers</span></a>
+      <a href="#reviews" data-nav="reviews">⭐ <span>Reviews</span><b id="reviewBadge" class="nbadge amber-b" hidden></b></a>
+      <a href="#reports" data-nav="reports">📈 <span>Reports</span></a>
+      <a href="#branding" data-nav="branding">🎨 <span>Branding</span></a>
+      <a href="#settings" data-nav="settings">⚙️ <span>Settings</span></a>
+      <div class="side-foot">
+        <a href="/" target="_blank" rel="noopener">🌐 <span>View website</span></a>
+        <button id="logoutBtn" class="side-btn">🚪 <span>Log out</span></button>
+      </div>
+    </nav>
+    <main class="main">
+      <header class="bar"><h1 id="pageTitle"></h1><span id="whoami" class="muted"></span></header>
+      <div id="view"></div>
+    </main>
+  </div>
+
+  <div id="scrim" hidden></div>
+  <aside id="drawer" class="drawer" aria-hidden="true"></aside>
+  <dialog id="modal"></dialog>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <script src="/brand.js"></script>
+  <script src="/admin/admin.js"></script>
+</body>
+</html>
